@@ -78,23 +78,44 @@ def q0_obtain(p):
     power_set = power_set_creation(p)
     return power_set[len(power_set)-1]
 
+
+
+""""
 #print(q0_obtain("banana"))
 
-print(afnd_suf("banana")) #Esto debería retornar el delta del afnd de suf(p)
+#print(afnd_suf("banana")) #Esto debería retornar el delta del afnd de suf(p)
+"""
+
+
+
+"""BDM"""
+def bdm(p, T):
+    D = DAWG(p)
+    F = F_obtain(p)
+    n = len(T)
+    m = len(p)
+    pos = 0
+    while pos < n - m:
+        j = m
+        last = m
+        estado = q0_obtain(p)
+        while estado != []:
+            estado = D[estado][T[pos + j]]
+            j -= 1
+
+            if estado in F:
+                if j > 0:
+                    last = j
+                else:
+                    pos += 1
+    pos += pos + last
 
 
 
 
-#Experimento
+'''EXPERIMENTO CON LA GENERACION DE CADENAS ADN'''
 n = 2**20 #longitud de la cadena
-j= [6, 7, 8, 9, 10]
+j= [6, 7, 8, 9, 10] #indice para substrings de longitud 2**j
 ADN = ["A", "C", "G", "T"] #Alfabeto ADN
 def genera_adn(n, ADN):
     return ''.join(np.random.choice(ADN, n)) #Genera una cadena de longitud n con letras elegidas al azar del alfabeto ADN
-print("Cadena de ADN generada: ", genera_adn(n, ADN)) #Genera una cadena de longitud n con letras elegidas al azar del alfabeto ADN
-print("Cadena de ADN generada: ", genera_adn(n, ADN)) #Genera una cadena de longitud n con letras elegidas al azar del alfabeto ADN
-
-if genera_adn(n, ADN) == genera_adn(n, ADN):
-    print("Las cadenas generadas son iguales.") #Esto debería retornar True si las cadenas son iguales
-else:
-    print("Las cadenas generadas son diferentes.")
