@@ -11,7 +11,6 @@ def afnd_suf(p):
         delta[0,""].append(j)
     return delta
 
-print(afnd_suf("banana"))
 
 #Ahora necesitamos crear la transición de AFND a AFD mediante det(M), para esto usaremos el algoritmo visto en clases
 
@@ -21,11 +20,17 @@ import numpy as np
 
 def matrix_creation(p):
     sigma = list(set(p))
-    matrix = np.zeros(2^len(p)+1,len(sigma)) #La matriz va a tener estas dimensiones predefinidas y va a estar llena de 0 en un principio
+    matrix = np.empty((2**(len(p)+1),len(sigma)+1),dtype=object) #La matriz va a tener estas dimensiones predefinidas y va a estar llena de 0 en un principio
+    #necesitamos rellenar la matriz con listas vacías
+    for i in range(1,2**(len(p)+1)):
+        for j in range(1,len(sigma)+1):
+            matrix[i,j] = []
+    return matrix #Además la matriz retornada debe aceptar objetos dentro de cada tupla (i,j) pues ahora los estados pueden ser conjuntos de estados
 
 #Además de la matriz necesitamos crear una forma de generar el conjunto potencia de estados provenientes del AFND
 
-def power_set(p):
+
+def power_set_creation(p):
     lst = []
     for i in range (1,len(p)+2):
         lst.append(i)
@@ -36,6 +41,26 @@ def power_set(p):
             new_subsets.append(subset + [elem])
         result.extend(new_subsets)
     return result
-print(power_set("ho"))
 
-    
+print(power_set_creation("ho"))
+def DAWG(p):
+#La idea es rellenar para todo i (filas) con los elementos de las partes de los estados matrix[i,0] y para todo j con sigma matrix[0,j]
+    matrix = matrix_creation(p)
+    sigma = [[]] + list(set(p)) #Se deja un espacio vacío en la matriz pues 0,0 no significa nada
+    power_set = power_set_creation(p)
+    for i in range(0,len(power_set)):
+        matrix[i,0] = power_set[i]
+    for j in range(0,len(sigma)):
+        matrix[0,j] = sigma[j]
+#Una vez tenemos esto, debemos ir rellenando la matriz según el delta de AFND de los sufijos que construimos antes
+    delta = afnd_suf(p)
+    for i,subset in enumerate(power_set,start=0): #recorremos con un for las tuplas i,subconjunto de P(estados), partimos de 1 pues 0 contiene una lista vacia
+        for j,letter in enumerate(sigma[1:],start=0): #recorremos con otro for las tuplas j, letras de sigma, partimos de 1 pues el 0 contiene una lista vacia
+            for state in subset: #recorremos con otro for cada estado dentro de los subconjuntos de estados en P(estados)
+                print((subset,state,letter))
+                if (state,letter) in delta:
+                    matrix[i,j].append(delta[state,letter])
+    return matrix
+print(DAWG("ho"))
+
+
