@@ -42,7 +42,6 @@ def power_set_creation(p):
         result.extend(new_subsets)
     return result
 
-print(power_set_creation("ho"))
 def DAWG(p):
 #La idea es rellenar para todo i (filas) con los elementos de las partes de los estados matrix[i,0] y para todo j con sigma matrix[0,j]
     matrix = matrix_creation(p)
@@ -59,7 +58,18 @@ def DAWG(p):
             for state in subset: #recorremos con otro for cada estado dentro de los subconjuntos de estados en P(estados)
                 if (state,letter) in delta:
                     matrix[i,j].append(delta[state,letter])
-    return matrix.shape
-print(DAWG("banana"))
+    return matrix
 
+#Necesitamos una forma de que, una vez construido DAWG(p), obtener el conjunto de estados finales F y q_0
 
+def F_obtain(p):
+    result = []
+    l = len(p) + 1
+    power_set = power_set_creation(p)
+    for subset in power_set:
+        for elem in subset:
+            if elem == l:
+                result.append(subset)
+    return result
+
+print(F_obtain("banana"))
