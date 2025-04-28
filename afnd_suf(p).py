@@ -1,3 +1,5 @@
+import numpy as np
+
 #Implementamos afnd de suf(p)
 
 #(estado,string) -> estado
@@ -7,7 +9,7 @@ def afnd_suf(p):
     for i in range(len(p),0,-1):
         q_i = i
         delta[q_i,p[i-1]] = q_i + 1
-    for j in range(1,len(p)+2):
+    for j in range(1, len(p) + 2):
         delta[0,""].append(j)
     return delta
 
@@ -16,7 +18,6 @@ def afnd_suf(p):
 
 #Primero creamos la matriz de 2^{largo_palabra}x|sigma| con la librería numpy
 
-import numpy as np
 
 def matrix_creation(p):
     sigma = list(set(p))
@@ -77,4 +78,23 @@ def q0_obtain(p):
     power_set = power_set_creation(p)
     return power_set[len(power_set)-1]
 
-print(q0_obtain("banana"))
+#print(q0_obtain("banana"))
+
+print(afnd_suf("banana")) #Esto debería retornar el delta del afnd de suf(p)
+
+
+
+
+#Experimento
+n = 2**20 #longitud de la cadena
+j= [6, 7, 8, 9, 10]
+ADN = ["A", "C", "G", "T"] #Alfabeto ADN
+def genera_adn(n, ADN):
+    return ''.join(np.random.choice(ADN, n)) #Genera una cadena de longitud n con letras elegidas al azar del alfabeto ADN
+print("Cadena de ADN generada: ", genera_adn(n, ADN)) #Genera una cadena de longitud n con letras elegidas al azar del alfabeto ADN
+print("Cadena de ADN generada: ", genera_adn(n, ADN)) #Genera una cadena de longitud n con letras elegidas al azar del alfabeto ADN
+
+if genera_adn(n, ADN) == genera_adn(n, ADN):
+    print("Las cadenas generadas son iguales.") #Esto debería retornar True si las cadenas son iguales
+else:
+    print("Las cadenas generadas son diferentes.")
