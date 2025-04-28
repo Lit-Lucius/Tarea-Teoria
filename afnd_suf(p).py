@@ -77,4 +77,26 @@ def q0_obtain(p):
     power_set = power_set_creation(p)
     return power_set[len(power_set)-1]
 
-print(q0_obtain("banana"))
+#En base a todos estos elementos tenemos que construir el algoritmo BDM
+def BDM(p,T):
+    #Preprocesamiento
+    n = len(p)
+    m = len(T)
+    p_reversed = p[::-1] #Generamos la palabra en reversa
+    D = DAWG(p_reversed) #La pasamos por el algoritmo DAWG
+    
+    #Búsqueda
+    pos = 0
+    while pos <= n-m:
+        j = m
+        last = m
+        estado = q0_obtain(p_reversed)
+        while estado != sumidero:
+            estado = D[estado, T[pos+j]]
+            j-=1
+            if estado in F_obtain(p_reversed):
+                if j>0:
+                    last = j
+                else:
+                    print(f"ocurrencia de p en"{pos + 1})
+    pos = pos + last
