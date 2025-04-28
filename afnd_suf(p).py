@@ -54,13 +54,12 @@ def DAWG(p):
         matrix[0,j] = sigma[j]
 #Una vez tenemos esto, debemos ir rellenando la matriz según el delta de AFND de los sufijos que construimos antes
     delta = afnd_suf(p)
-    for i,subset in enumerate(power_set,start=0): #recorremos con un for las tuplas i,subconjunto de P(estados), partimos de 1 pues 0 contiene una lista vacia
-        for j,letter in enumerate(sigma[1:],start=0): #recorremos con otro for las tuplas j, letras de sigma, partimos de 1 pues el 0 contiene una lista vacia
+    for i,subset in enumerate(power_set[1:],start=1): #recorremos con un for las tuplas i,subconjunto de P(estados), partimos de 1 pues 0 contiene una lista vacia
+        for j,letter in enumerate(sigma[1:],start=1): #recorremos con otro for las tuplas j, letras de sigma, partimos de 1 pues el 0 contiene una lista vacia
             for state in subset: #recorremos con otro for cada estado dentro de los subconjuntos de estados en P(estados)
-                print((subset,state,letter))
                 if (state,letter) in delta:
                     matrix[i,j].append(delta[state,letter])
-    return matrix
-print(DAWG("ho"))
+    return matrix.shape
+print(DAWG("banana"))
 
 
