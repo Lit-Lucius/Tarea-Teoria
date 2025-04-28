@@ -61,7 +61,6 @@ def DAWG(p):
     return matrix
 
 #Necesitamos una forma de que, una vez construido DAWG(p), obtener el conjunto de estados finales F y q_0
-
 def F_obtain(p):
     result = []
     l = len(p) + 1
@@ -72,4 +71,10 @@ def F_obtain(p):
                 result.append(subset)
     return result
 
-print(F_obtain("banana"))
+
+#De la misma forma hacemos un método que nos retorne el estado inicial del nuevo afd generado por DAWG(p)
+def q0_obtain(p):
+    power_set = power_set_creation(p)
+    return power_set[len(power_set)-1]
+
+print(q0_obtain("banana"))
