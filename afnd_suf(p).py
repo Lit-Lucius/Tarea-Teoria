@@ -78,7 +78,6 @@ def q0_obtain(p):
     power_set = power_set_creation(p)
     return power_set[len(power_set)-1]
 
-<<<<<<< HEAD
 #En base a todos estos elementos tenemos que construir el algoritmo BDM
 def BDM(p,T):
     #Preprocesamiento
@@ -102,8 +101,6 @@ def BDM(p,T):
                 else:
                     print(f"ocurrencia de p en"{pos + 1})
     pos = pos + last
-=======
-
 
 """"
 #print(q0_obtain("banana"))
@@ -144,4 +141,3 @@ j= [6, 7, 8, 9, 10] #indice para substrings de longitud 2**j
 ADN = ["A", "C", "G", "T"] #Alfabeto ADN
 def genera_adn(n, ADN):
     return ''.join(np.random.choice(ADN, n)) #Genera una cadena de longitud n con letras elegidas al azar del alfabeto ADN
->>>>>>> 9d4b6704ee58fa449c9d2d2cf2bfb597ab7b4f27
