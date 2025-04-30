@@ -8,7 +8,7 @@ def afnd_suf(p):
     delta[0,""] = []
     for i in range(len(p),0,-1):
         q_i = i
-        delta[q_i,p[i-1]] = q_i + 1
+        delta[q_i,p[i-1]] = [q_i + 1]
     for j in range(1, len(p) + 2):
         delta[0,""].append(j)
     return delta
@@ -23,8 +23,8 @@ def matrix_creation(p):
     sigma = list(set(p))
     matrix = np.empty((2**(len(p)+1),len(sigma)+1),dtype=object) #La matriz va a tener estas dimensiones predefinidas y va a estar llena de 0 en un principio
     #necesitamos rellenar la matriz con listas vacías
-    for i in range(1,2**(len(p)+1)):
-        for j in range(1,len(sigma)+1):
+    for i in range(2**(len(p)+1)):
+        for j in range(len(sigma)+1):
             matrix[i,j] = []
     return matrix #Además la matriz retornada debe aceptar objetos dentro de cada tupla (i,j) pues ahora los estados pueden ser conjuntos de estados
 
@@ -33,7 +33,7 @@ def matrix_creation(p):
 
 def power_set_creation(p):
     lst = []
-    for i in range (1,len(p)+2):
+    for i in range (len(p)+2):
         lst.append(i)
     result = [[]]
     for elem in lst:
@@ -48,9 +48,9 @@ def DAWG(p):
     matrix = matrix_creation(p)
     sigma = [[]] + list(set(p)) #Se deja un espacio vacío en la matriz pues 0,0 no significa nada
     power_set = power_set_creation(p)
-    for i in range(0,len(power_set)):
+    for i in range(len(power_set)):
         matrix[i,0] = power_set[i]
-    for j in range(0,len(sigma)):
+    for j in range(len(sigma)):
         matrix[0,j] = sigma[j]
 #Una vez tenemos esto, debemos ir rellenando la matriz según el delta de AFND de los sufijos que construimos antes
     delta = afnd_suf(p)
@@ -59,6 +59,8 @@ def DAWG(p):
             for state in subset: #recorremos con otro for cada estado dentro de los subconjuntos de estados en P(estados)
                 if (state,letter) in delta:
                     matrix[i,j].append(delta[state,letter])
+            if matrix[i, j]:
+                matrix[i, j] = list(set(matrix[i, j]))
 #A forma de tratamiento de datos que posee la matriz y con le objetivo de optimizar la búsqueda de (estado,string) = estado posteriormente,
 #debemos trasladar los datos a un diccionario ignorando las transiciones vacías
     dic = {}
@@ -76,9 +78,8 @@ def F_obtain(p):
     l = len(p) + 1
     power_set = power_set_creation(p)
     for subset in power_set:
-        for elem in subset:
-            if elem == l:
-                result.append(tuple(subset))
+        if l in subset:
+            result.append(tuple(subset))
     return result
 
 
@@ -99,6 +100,8 @@ def q0_obtain(p):
 
 dead_state("banana") """
 
+
+"""
 #En base a todos estos elementos tenemos que construir el algoritmo BDM
 def BDM(p,T):
     #Preprocesamiento
@@ -124,19 +127,44 @@ def BDM(p,T):
         pos = pos + last 
     return 
 print(BDM("banana","xbanana"))
-
+"""
 
 """BDM"""
 def bdm(p, T):
-    D = DAWG(p)
-    F = F_obtain(p)
     n = len(T)
     m = len(p)
+    p_reversed = p[::-1]  # Generamos la palabra en reversa
+    D = DAWG(p_reversed)
+    F = F_obtain(p_reversed)
     pos = 0
     while pos < n - m:
         j = m
         last = m
-        estado = q0_obtain(p)
+        estado = q0_obtain(p_reversed)
+        while j >= 0:
+            key = (estado, T[pos + j])
+            if key in D:
+                estado = D[key]
+            else:
+                break
+
+            estado = tuple(D[key])
+
+            if estado in F:
+                if j > 0:
+                    last = j
+                else:
+                    print(f"Ocurrencia de p en {pos + 1}")
+                    break
+            j -= 1
+        if j < 0:
+            pos += 1
+        else:
+            pos += max(1, last)
+    return
+
+
+""""
         while estado != []:
             estado = D[estado][T[pos + j]]
             j -= 1
@@ -147,7 +175,7 @@ def bdm(p, T):
                 else:
                     pos += 1
     pos += pos + last
-
+"""
 
 
 
