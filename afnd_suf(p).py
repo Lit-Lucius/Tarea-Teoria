@@ -59,8 +59,17 @@ def DAWG(p):
             for state in subset: #recorremos con otro for cada estado dentro de los subconjuntos de estados en P(estados)
                 if (state,letter) in delta:
                     matrix[i,j].append(delta[state,letter])
-    return matrix
+#A forma de tratamiento de datos que posee la matriz y con le objetivo de optimizar la búsqueda de (estado,string) = estado posteriormente,
+#debemos trasladar los datos a un diccionario ignorando las transiciones vacías
+    dic = {}
+    for i,subset in enumerate(power_set[1:],start=1):
+        for j,letter in enumerate(sigma[1:],start=1):
+            if matrix[i,j] != []:
+                key = (tuple(matrix[i,0]),matrix[0,j])
+                dic[key] = matrix[i,j]
+    return dic
 
+print(DAWG("banana"))
 #Necesitamos una forma de que, una vez construido DAWG(p), obtener el conjunto de estados finales F y q_0
 def F_obtain(p):
     result = []
@@ -69,7 +78,7 @@ def F_obtain(p):
     for subset in power_set:
         for elem in subset:
             if elem == l:
-                result.append(subset)
+                result.append(tuple(subset))
     return result
 
 
@@ -78,36 +87,43 @@ def q0_obtain(p):
     power_set = power_set_creation(p)
     return power_set[len(power_set)-1]
 
+""" def dead_state(p):
+    sumidero = set()
+    power_set = power_set_creation(p)
+    D = DAWG(p)
+    sigma = list(set(p))
+    for estado in power_set[1:]:
+        es_sumidero = all(D[tuple(estado),letter] == estado for letter in sigma)
+        if es_sumidero:
+            sumidero.add(estado)
+
+dead_state("banana") """
+
 #En base a todos estos elementos tenemos que construir el algoritmo BDM
 def BDM(p,T):
     #Preprocesamiento
-    n = len(p)
-    m = len(T)
+    m = len(p)
+    n = len(T)
     p_reversed = p[::-1] #Generamos la palabra en reversa
     D = DAWG(p_reversed) #La pasamos por el algoritmo DAWG
     
     #Búsqueda
     pos = 0
     while pos <= n-m:
-        j = m
+        j = m-1
         last = m
-        estado = q0_obtain(p_reversed)
-        while estado != sumidero:
-            estado = D[estado, T[pos+j]]
+        estado = tuple(q0_obtain(p_reversed))
+        while any(key[0] == estado for key in D):
+            estado = tuple(D[estado, T[pos+j]])
             j-=1
             if estado in F_obtain(p_reversed):
                 if j>0:
                     last = j
                 else:
-                    print(f"ocurrencia de p en"{pos + 1})
-    pos = pos + last
-
-""""
-#print(q0_obtain("banana"))
-
-#print(afnd_suf("banana")) #Esto debería retornar el delta del afnd de suf(p)
-"""
-
+                    print(f"Ocurrencia de p en {pos + 1}")
+        pos = pos + last 
+    return 
+print(BDM("banana","xbanana"))
 
 
 """BDM"""
