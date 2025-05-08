@@ -69,16 +69,11 @@ def DAWG(p):
                 dic[key] = matrix[i,j]
     return dic
 
-print(DAWG("banana"))
 #Necesitamos una forma de que, una vez construido DAWG(p), obtener el conjunto de estados finales F y q_0
 def F_obtain(p):
-    result = []
     l = len(p) + 1
     power_set = power_set_creation(p)
-    for subset in power_set:
-        for elem in subset:
-            if elem == l:
-                result.append(tuple(subset))
+    result = [tuple(subset) for subset in power_set if l in subset]
     return result
 
 
@@ -89,13 +84,15 @@ def q0_obtain(p):
 
 #En base a todos estos elementos tenemos que construir el algoritmo BDM
 def BDM(p,T):
+    
     #Preprocesamiento
-    sigma = list(set(p))
     m = len(p)
     n = len(T)
     p_reversed = p[::-1] #Generamos la palabra en reversa
     D = DAWG(p_reversed) #La pasamos por el algoritmo DAWG
-    
+    Q_0 = q0_obtain(p_reversed)
+    F = set(F_obtain(p_reversed))
+
     #Búsqueda
     #Caso base
     if (p == T):
@@ -103,50 +100,78 @@ def BDM(p,T):
         return
     pos = 0
     while pos <= n-m:
-        j = m
-        last = m
-        estado = tuple(q0_obtain(p_reversed))
-        while (estado,T[pos+j]) in D:
-            estado = tuple(D[estado, T[pos+j]])
+        j = m-1
+        last = m-1
+        estado = tuple(Q_0)
+        while j + pos <n and (estado,T[pos+j]) in D:
+            print(j,last,estado)
+            estado = tuple(D[estado, T[pos+j]]) #REVISAR
+            print(estado)
             j-=1
-            if estado in F_obtain(p_reversed):
+            if estado in F:
+                print(True)
                 if j>0:
                     last = j
                 else:
                     print(f"Ocurrencia de p en {pos+1}")
-        pos = pos + last 
-BDM("hola","xxxxholaholasssaxxxhola")
-BDM("hola","hola")
+        pos = pos + last
 
+BDM("banana","xanbanbanaabnabanana")
 
-"""BDM"""
-def bdm(p, T):
-    D = DAWG(p)
-    F = F_obtain(p)
-    n = len(T)
-    m = len(p)
-    pos = 0
-    while pos < n - m:
-        j = m
-        last = m
-        estado = q0_obtain(p)
-        while estado != []:
-            estado = D[estado][T[pos + j]]
-            j -= 1
+"""
+import unittest
+import io
+import sys
 
-            if estado in F:
-                if j > 0:
-                    last = j
-                else:
-                    pos += 1
-    pos += pos + last
+class TestBDM(unittest.TestCase):
+    def setUp(self):
+        self.held_output = io.StringIO()
+        self.original_stdout = sys.stdout
+        sys.stdout = self.held_output
 
+    def tearDown(self):
+        sys.stdout = self.original_stdout
 
+    def get_output(self):
+        return self.held_output.getvalue().strip().splitlines()
 
+    def test_single_occurrence(self):
+        BDM("hola", "xxxxholaholasssaxxxhola")
+        output = self.get_output()
+        self.assertIn("Ocurrencia de p en 4", output)
+        self.assertIn("Ocurrencia de p en 8", output)
+        self.assertIn("Ocurrencia de p en 19", output)
+        self.assertEqual(len([line for line in output if "Ocurrencia" in line]), 3)
 
-'''EXPERIMENTO CON LA GENERACION DE CADENAS ADN'''
-n = 2**20 #longitud de la cadena
-j= [6, 7, 8, 9, 10] #indice para substrings de longitud 2**j
-ADN = ["A", "C", "G", "T"] #Alfabeto ADN
-def genera_adn(n, ADN):
-    return ''.join(np.random.choice(ADN, n)) #Genera una cadena de longitud n con letras elegidas al azar del alfabeto ADN
+    def test_exact_match(self):
+        BDM("hola", "hola")
+        output = self.get_output()
+        self.assertIn("Ocurrencia de p en 0", output)
+        self.assertEqual(len(output), 1)
+
+    def test_no_match(self):
+        BDM("hola", "xxxxxxxxx")
+        output = self.get_output()
+        self.assertEqual(len([line for line in output if "Ocurrencia" in line]), 0)
+
+    def test_pattern_longer_than_text(self):
+        BDM("largopatron", "corto")
+        output = self.get_output()
+        self.assertEqual(len([line for line in output if "Ocurrencia" in line]), 0)
+
+    def test_multiple_adjacent(self):
+        BDM("aa", "aaaaa")
+        output = self.get_output()
+        expected = [
+            "Ocurrencia de p en 0",
+            "Ocurrencia de p en 1",
+            "Ocurrencia de p en 2",
+            "Ocurrencia de p en 3"
+        ]
+        for e in expected:
+            self.assertIn(e, output)
+
+if __name__ == '__main__':
+    unittest.main()
+
+"""
