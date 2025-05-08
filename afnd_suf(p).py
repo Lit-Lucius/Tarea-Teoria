@@ -5,14 +5,16 @@ import numpy as np
 #(estado,string) -> estado
 def afnd_suf(p):
     delta = {}
-    delta[0,""] = []
-    for i in range(len(p),0,-1):
-        q_i = i
-        delta[q_i,p[i-1]] = q_i + 1
-    for j in range(1, len(p) + 2):
-        delta[0,""].append(j)
-    return delta
 
+    # Transiciones desde cada estado por un símbolo (de derecha a izquierda)
+    for i in range(len(p), 0, -1):
+        q_i = i
+        delta[(q_i, p[i-1])] = q_i + 1
+
+    # Transiciones epsilon desde estado inicial 0 a todos los posibles inicios de sufijos
+    delta[(0, "")] = [j for j in range(1, len(p)+2)]
+
+    return delta
 
 #Ahora necesitamos crear la transición de AFND a AFD mediante det(M), para esto usaremos el algoritmo visto en clases
 
@@ -94,31 +96,24 @@ def BDM(p,T):
     F = set(F_obtain(p_reversed))
 
     #Búsqueda
-    #Caso base
-    if (p == T):
-        print(f"Ocurrencia de p en 0")
-        return
     pos = 0
     while pos <= n-m:
         j = m-1
         last = m-1
         estado = tuple(Q_0)
-        while j + pos <n and (estado,T[pos+j]) in D:
-            print(j,last,estado)
-            estado = tuple(D[estado, T[pos+j]]) #REVISAR
-            print(estado)
+        while (estado,T[pos+j]) in D:
+            estado = tuple(D[estado, T[pos+j]])
             j-=1
             if estado in F:
-                print(True)
-                if j>0:
+                if j>=0:
                     last = j
                 else:
                     print(f"Ocurrencia de p en {pos+1}")
-        pos = pos + last
+        pos = pos + last + 1
 
-BDM("banana","xanbanbanaabnabanana")
+BDM("hola","holaa")
 
-"""
+#Testing
 import unittest
 import io
 import sys
@@ -138,15 +133,15 @@ class TestBDM(unittest.TestCase):
     def test_single_occurrence(self):
         BDM("hola", "xxxxholaholasssaxxxhola")
         output = self.get_output()
-        self.assertIn("Ocurrencia de p en 4", output)
-        self.assertIn("Ocurrencia de p en 8", output)
-        self.assertIn("Ocurrencia de p en 19", output)
+        self.assertIn("Ocurrencia de p en 5", output)
+        self.assertIn("Ocurrencia de p en 9", output)
+        self.assertIn("Ocurrencia de p en 20", output)
         self.assertEqual(len([line for line in output if "Ocurrencia" in line]), 3)
 
     def test_exact_match(self):
         BDM("hola", "hola")
         output = self.get_output()
-        self.assertIn("Ocurrencia de p en 0", output)
+        self.assertIn("Ocurrencia de p en 1", output)
         self.assertEqual(len(output), 1)
 
     def test_no_match(self):
@@ -163,10 +158,10 @@ class TestBDM(unittest.TestCase):
         BDM("aa", "aaaaa")
         output = self.get_output()
         expected = [
-            "Ocurrencia de p en 0",
             "Ocurrencia de p en 1",
             "Ocurrencia de p en 2",
-            "Ocurrencia de p en 3"
+            "Ocurrencia de p en 3",
+            "Ocurrencia de p en 4"
         ]
         for e in expected:
             self.assertIn(e, output)
@@ -174,4 +169,3 @@ class TestBDM(unittest.TestCase):
 if __name__ == '__main__':
     unittest.main()
 
-"""
