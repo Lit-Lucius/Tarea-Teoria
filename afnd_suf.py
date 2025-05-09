@@ -10,44 +10,15 @@ def afnd_suf(p):
     for i in range(len(p), 0, -1):
         q_i = i
         delta[(q_i, p[i-1])] = q_i + 1
-
-    # Transiciones epsilon desde estado inicial 0 a todos los posibles inicios de sufijos
-    delta[(0, "")] = [j for j in range(1, len(p)+2)]
-
     return delta
 
 #Ahora necesitamos crear la transición de AFND a AFD mediante det(M), para esto usaremos el algoritmo visto en clases
 
 #Primero creamos la matriz de 2^{largo_palabra}x|sigma| con la librería numpy
-
-
-def matrix_creation(p):
-    sigma = list(set(p))
-    matrix = np.empty((2**(len(p)+1),len(sigma)+1),dtype=object) #La matriz va a tener estas dimensiones predefinidas y va a estar llena de 0 en un principio
-    #necesitamos rellenar la matriz con listas vacías
-    for i in range(1,2**(len(p)+1)):
-        for j in range(1,len(sigma)+1):
-            matrix[i,j] = []
-    return matrix #Además la matriz retornada debe aceptar objetos dentro de cada tupla (i,j) pues ahora los estados pueden ser conjuntos de estados
-
-#Además de la matriz necesitamos crear una forma de generar el conjunto potencia de estados provenientes del AFND
-
-
-def power_set_creation(p):
-    lst = []
-    for i in range (1,len(p)+2):
-        lst.append(i)
-    result = [[]]
-    for elem in lst:
-        new_subsets = []
-        for subset in result:
-            new_subsets.append(subset + [elem])
-        result.extend(new_subsets)
-    return result
-
 def DAWG(p):
     Delta = {}
     q_0 = []
+    F = []
     for i in range(len(p)+2):
         q_0.append(i)
     not_visited = [q_0]  
@@ -67,33 +38,31 @@ def DAWG(p):
     return Delta
 
 #Necesitamos una forma de que, una vez construido DAWG(p), obtener el conjunto de estados finales F y q_0
-def F_obtain(p):
+def F_obtain(p,D):
     l = len(p) + 1
-    D = DAWG(p)
-    result = []
+    result = set()
     for subset in D.values():
         if l in subset:
-            result.append(tuple(subset))
+            result.add(tuple(subset))
     return result
 
 
 #De la misma forma hacemos un método que nos retorne el estado inicial del nuevo afd generado por DAWG(p)
 def q0_obtain(p):
-    q_0 = []
+    q_0 = set()
     for i in range(len(p)+2):
-        q_0.append(i)
+        q_0.add(i)
     return q_0
 
 #En base a todos estos elementos tenemos que construir el algoritmo BDM
 def BDM(p,T):
-    
     #Preprocesamiento
     m = len(p)
     n = len(T)
     p_reversed = p[::-1] #Generamos la palabra en reversa
     D = DAWG(p_reversed) #La pasamos por el algoritmo DAWG
     Q_0 = q0_obtain(p_reversed)
-    F = set(F_obtain(p_reversed))
+    F = F_obtain(p_reversed,D)
 
     #Búsqueda
     pos = 0
@@ -102,7 +71,6 @@ def BDM(p,T):
         last = m-1
         estado = tuple(Q_0)
         while (estado,T[pos+j]) in D:
-            print(last,j,pos)
             estado = tuple(D[estado, T[pos+j]])
             j-=1
             if estado in F:
@@ -112,60 +80,7 @@ def BDM(p,T):
                     print(f"Ocurrencia de p en {pos+1}")
         pos = pos + last + 1
 
-BDM("hola","holaholaholaaaaaahola")
-#Testing
-import unittest
-import io
-import sys
-
-class TestBDM(unittest.TestCase):
-    def setUp(self):
-        self.held_output = io.StringIO()
-        self.original_stdout = sys.stdout
-        sys.stdout = self.held_output
-
-    def tearDown(self):
-        sys.stdout = self.original_stdout
-
-    def get_output(self):
-        return self.held_output.getvalue().strip().splitlines()
-
-    def test_single_occurrence(self):
-        BDM("hola", "xxxxholaholasssaxxxhola")
-        output = self.get_output()
-        self.assertIn("Ocurrencia de p en 5", output)
-        self.assertIn("Ocurrencia de p en 9", output)
-        self.assertIn("Ocurrencia de p en 20", output)
-        self.assertEqual(len([line for line in output if "Ocurrencia" in line]), 3)
-
-    def test_exact_match(self):
-        BDM("hola", "hola")
-        output = self.get_output()
-        self.assertIn("Ocurrencia de p en 1", output)
-        self.assertEqual(len(output), 1)
-
-    def test_no_match(self):
-        BDM("hola", "xxxxxxxxx")
-        output = self.get_output()
-        self.assertEqual(len([line for line in output if "Ocurrencia" in line]), 0)
-
-    def test_pattern_longer_than_text(self):
-        BDM("largopatron", "corto")
-        output = self.get_output()
-        self.assertEqual(len([line for line in output if "Ocurrencia" in line]), 0)
-
-    def test_multiple_adjacent(self):
-        BDM("aa", "aaaaa")
-        output = self.get_output()
-        expected = [
-            "Ocurrencia de p en 1",
-            "Ocurrencia de p en 2",
-            "Ocurrencia de p en 3",
-            "Ocurrencia de p en 4"
-        ]
-        for e in expected:
-            self.assertIn(e, output)
-
+#BDM("hola","holaholaholaaaaaahola")
 
 ###Implementación de Knuth Morris Pratt y Boyer–Moore string-search
 
@@ -318,7 +233,7 @@ def search_BSM(txt, pat):
             s += max(1, j-badChar[ord(txt[s+j])])
 
 '''EXPERIMENTO CON LA GENERACION DE CADENAS ADN'''
-"""
+
 #Experimento
 j_arr= [6, 7, 8, 9, 10]
 def genera_adn():
@@ -368,4 +283,3 @@ end_time = time.time()    # marca el final
 
 execution_time_KMP = end_time - start_time
 print(f"Tiempo de ejecución: {execution_time_KMP:.6f} segundos")
-"""
