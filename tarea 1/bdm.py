@@ -1,7 +1,8 @@
-
+from automata_sufijo import DAWG, F_obtain, q0_obtain
 #algoritmo de búsqueda de patrones BDM
 # recibe un string p y un string T y retorna las posiciones de ocurrencia de p en T
-def BDM(p,T):
+# (str, str) -> None
+def BDM(p: str, T: str):
     m = len(p)
     n = len(T)
     p_reversed = p[::-1] #Generamos la palabra en reversa
