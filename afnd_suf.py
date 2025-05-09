@@ -102,6 +102,7 @@ def BDM(p,T):
         last = m-1
         estado = tuple(Q_0)
         while (estado,T[pos+j]) in D:
+            print(last,j,pos)
             estado = tuple(D[estado, T[pos+j]])
             j-=1
             if estado in F:
@@ -111,6 +112,7 @@ def BDM(p,T):
                     print(f"Ocurrencia de p en {pos+1}")
         pos = pos + last + 1
 
+BDM("hola","holaholaholaaaaaahola")
 #Testing
 import unittest
 import io
@@ -316,7 +318,7 @@ def search_BSM(txt, pat):
             s += max(1, j-badChar[ord(txt[s+j])])
 
 '''EXPERIMENTO CON LA GENERACION DE CADENAS ADN'''
-
+"""
 #Experimento
 j_arr= [6, 7, 8, 9, 10]
 def genera_adn():
@@ -366,3 +368,4 @@ end_time = time.time()    # marca el final
 
 execution_time_KMP = end_time - start_time
 print(f"Tiempo de ejecución: {execution_time_KMP:.6f} segundos")
+"""
