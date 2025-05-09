@@ -46,43 +46,43 @@ def power_set_creation(p):
     return result
 
 def DAWG(p):
-#La idea es rellenar para todo i (filas) con los elementos de las partes de los estados matrix[i,0] y para todo j con sigma matrix[0,j]
-    matrix = matrix_creation(p)
-    sigma = [[]] + list(set(p)) #Se deja un espacio vacío en la matriz pues 0,0 no significa nada
-    power_set = power_set_creation(p)
-    for i in range(0,len(power_set)):
-        matrix[i,0] = power_set[i]
-    for j in range(0,len(sigma)):
-        matrix[0,j] = sigma[j]
-#Una vez tenemos esto, debemos ir rellenando la matriz según el delta de AFND de los sufijos que construimos antes
-    delta = afnd_suf(p)
-    for i,subset in enumerate(power_set[1:],start=1): #recorremos con un for las tuplas i,subconjunto de P(estados), partimos de 1 pues 0 contiene una lista vacia
-        for j,letter in enumerate(sigma[1:],start=1): #recorremos con otro for las tuplas j, letras de sigma, partimos de 1 pues el 0 contiene una lista vacia
-            for state in subset: #recorremos con otro for cada estado dentro de los subconjuntos de estados en P(estados)
-                if (state,letter) in delta:
-                    matrix[i,j].append(delta[state,letter])
-#A forma de tratamiento de datos que posee la matriz y con le objetivo de optimizar la búsqueda de (estado,string) = estado posteriormente,
-#debemos trasladar los datos a un diccionario ignorando las transiciones vacías
-    dic = {}
-    for i,subset in enumerate(power_set[1:],start=1):
-        for j,letter in enumerate(sigma[1:],start=1):
-            if matrix[i,j] != []:
-                key = (tuple(matrix[i,0]),matrix[0,j])
-                dic[key] = matrix[i,j]
-    return dic
+    Delta = {}
+    q_0 = []
+    for i in range(len(p)+2):
+        q_0.append(i)
+    not_visited = [q_0]  
+    delta = afnd_suf(p)     
+    sigma = set(p)      
+    while not_visited:
+        state = not_visited.pop()
+        for letter in sigma:
+            entry = set()
+            for element in state:
+                if (element, letter) in delta:
+                    entry.add(delta[(element, letter)])
+            if entry:
+                if entry not in not_visited:
+                    not_visited.append(entry)
+                Delta[(tuple(state), letter)] = entry
+    return Delta
 
 #Necesitamos una forma de que, una vez construido DAWG(p), obtener el conjunto de estados finales F y q_0
 def F_obtain(p):
     l = len(p) + 1
-    power_set = power_set_creation(p)
-    result = [tuple(subset) for subset in power_set if l in subset]
+    D = DAWG(p)
+    result = []
+    for subset in D.values():
+        if l in subset:
+            result.append(tuple(subset))
     return result
 
 
 #De la misma forma hacemos un método que nos retorne el estado inicial del nuevo afd generado por DAWG(p)
 def q0_obtain(p):
-    power_set = power_set_creation(p)
-    return power_set[len(power_set)-1]
+    q_0 = []
+    for i in range(len(p)+2):
+        q_0.append(i)
+    return q_0
 
 #En base a todos estos elementos tenemos que construir el algoritmo BDM
 def BDM(p,T):
@@ -110,8 +110,6 @@ def BDM(p,T):
                 else:
                     print(f"Ocurrencia de p en {pos+1}")
         pos = pos + last + 1
-
-
 
 #Testing
 import unittest
@@ -205,7 +203,7 @@ def constructLps(pat, lps):
                 lps[i] = 0
                 i += 1
 
-def search(pat, txt):
+def search_KMP(pat, txt):
     n = len(txt)
     m = len(pat)
 
@@ -270,7 +268,7 @@ def badCharHeuristic(string, size):
     return badChar
 
 
-def search(txt, pat):
+def search_BSM(txt, pat):
     '''
     A pattern searching function that uses Bad Character
     Heuristic of Boyer Moore Algorithm
@@ -332,5 +330,39 @@ def pattern_extract(j,ADN):
     return p
 
 ADN = genera_adn()
-p = pattern_extract(3,ADN)
+p = pattern_extract(10,ADN)
+
+import time
+
+start_time = time.time()  # marca el inicio
+
+# --- tu código aquí ---
 BDM(p,ADN)
+# -----------------------
+
+end_time = time.time()    # marca el final
+
+execution_time_BDM = end_time - start_time
+print(f"Tiempo de ejecución: {execution_time_BDM:.6f} segundos")
+
+start_time = time.time()  # marca el inicio
+
+# --- tu código aquí ---
+search_BSM(ADN,p)
+# -----------------------
+
+end_time = time.time()    # marca el final
+
+execution_time_BSM = end_time - start_time
+print(f"Tiempo de ejecución: {execution_time_BSM:.6f} segundos")
+
+start_time = time.time()  # marca el inicio
+
+# --- tu código aquí ---
+search_KMP(ADN,p)
+# -----------------------
+
+end_time = time.time()    # marca el final
+
+execution_time_KMP = end_time - start_time
+print(f"Tiempo de ejecución: {execution_time_KMP:.6f} segundos")
