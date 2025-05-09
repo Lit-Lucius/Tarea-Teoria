@@ -14,16 +14,24 @@ def afnd_suf(p):
 
 #Ahora necesitamos crear la transición de AFND a AFD mediante det(M), para esto usaremos el algoritmo visto en clases
 
+#q_0_generation es una funcion auxiliar que genera el estado inicial q_0 
+def q_0_generation(p):
+    q_0 = []
+    i=0
+    for i in range(len(p)+2):
+        q_0.append(i)
+    return q_0
+
+
 #Primero creamos la matriz de 2^{largo_palabra}x|sigma| con la librería numpy
 def DAWG(p):
     Delta = {}
-    q_0 = []
+    q_0 = q_0_generation(p)
     F = []
-    for i in range(len(p)+2):
-        q_0.append(i)
     not_visited = [q_0]  
     delta = afnd_suf(p)     
-    sigma = set(p)      
+    sigma = set(p)
+    #print(not_visited)      
     while not_visited:
         state = not_visited.pop()
         for letter in sigma:
@@ -35,8 +43,9 @@ def DAWG(p):
                 if entry not in not_visited:
                     not_visited.append(entry)
                 Delta[(tuple(state), letter)] = entry
-    return Delta
 
+    return Delta
+print(DAWG("banana"))
 #Necesitamos una forma de que, una vez construido DAWG(p), obtener el conjunto de estados finales F y q_0
 def F_obtain(p,D):
     l = len(p) + 1
