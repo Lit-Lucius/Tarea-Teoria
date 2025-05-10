@@ -21,6 +21,6 @@ def BDM(p: str, T: str):
             if estado in F:
                 if j>=0:
                     last = j
-                else:
-                    print(f"Ocurrencia de p en {pos+1}")
+                #else:
+                    #print(f"Ocurrencia de p en {pos+1}")
         pos = pos + last + 1

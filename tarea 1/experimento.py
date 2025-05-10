@@ -38,39 +38,67 @@ def medir_tiempo(algoritmo, texto, patron):
     return fin - inicio
 
 # funcion para evaluar los algoritmos de búsqueda para n repeticiones
-def evaluar_algoritmos(n):
-    js = [6, 7, 8, 9, 10]
-    repeticiones = n
+def evaluar_algoritmos():
+    ADN = genera_adn()
+    j = [6, 7, 8, 9, 10]
+    patrones = []
+    for k in j:
+        patrones.append(pattern_extract(k, ADN))
 
-    tiempos_kmp = []
-    tiempos_bm = []
-    tiempos_bdm = []
+    tiempos_BDM = []
+    tiempos_BSM = []
+    tiempos_KMP = []
 
-    for j in js:
+    for i in range(len(j)):
+        tiempo_BDM = medir_tiempo(BDM, ADN, patrones[i])
+        tiempo_BSM = medir_tiempo(search_BSM, ADN, patrones[i])
+        tiempo_KMP = medir_tiempo(search_KMP, ADN, patrones[i])
 
-        tiempos_j_kmp = []
-        tiempos_j_bm = []
-        tiempos_j_bdm = []
+        tiempos_BDM.append(tiempo_BDM)
+        tiempos_BSM.append(tiempo_BSM)
+        tiempos_KMP.append(tiempo_KMP)
 
-        for _ in range(repeticiones):
-            texto = genera_adn()
-            patron = pattern_extract(j, texto)
+    return tiempos_BDM, tiempos_BSM, tiempos_KMP
 
-            tiempos_j_kmp.append(medir_tiempo(BDM, texto, patron))
-            tiempos_j_bm.append(medir_tiempo(search_BSM, texto, patron))
-            tiempos_j_bdm.append(medir_tiempo(search_KMP, texto, patron))
+def n_evaluaciones(n):
+    n_repeticiones_bdm = []
+    n_repeticiones_bsm = []
+    n_repeticiones_kmp = []
 
-        tiempos_kmp.append(sum(tiempos_j_bdm)/repeticiones)
-        tiempos_bm.append(sum(tiempos_j_bm)/repeticiones)
-        tiempos_bdm.append(sum(tiempos_j_kmp)/repeticiones)
+    for i in range(n):
+        tiempos_BDM, tiempos_BSM, tiempos_KMP = evaluar_algoritmos()
+        print(f"Evaluación {i+1}:")
+        print(f"BDM: {tiempos_BDM}")
+        print(f"BSM: {tiempos_BSM}")
+        print(f"KMP: {tiempos_KMP}")
+        n_repeticiones_bdm.append(tiempos_BDM)
+        n_repeticiones_bsm.append(tiempos_BSM)
+        n_repeticiones_kmp.append(tiempos_KMP)
 
-    # Graficar
-    plt.plot(js, tiempos_kmp, label='KMP')
-    plt.plot(js, tiempos_bm, label='Boyer-Moore')
-    plt.plot(js, tiempos_bdm, label='BDM')
-    plt.xlabel('j (longitud del patrón)')
-    plt.ylabel('Tiempo promedio (segundos)')
-    plt.title('Comparación de algoritmos de búsqueda')
-    plt.legend()
-    plt.grid(True)
+    m1 = np.array(n_repeticiones_bdm)
+    m2 = np.array(n_repeticiones_bsm)
+    m3 = np.array(n_repeticiones_kmp)
+
+    x = np.arange(5)
+    z = np.arange(n)
+    
+    fig = plt.figure(figsize=(10, 6))
+    ax = fig.add_subplot(111, projection='3d')
+    X, Z = np.meshgrid(x, z)
+    
+    ax.plot_surface(X, Z, m1, label='BDM', color='blue', alpha=0.6)
+    ax.plot_surface(X, Z, m2, label='BSM', color='red', alpha=0.6)
+    ax.plot_surface(X, Z, m3, label='KMP', color='green', alpha=0.6)
+
+    ax.set_xlabel('Tamaño del patrón')
+    ax.set_ylabel('Repeticiones')
+    ax.set_zlabel('Tiempo de ejecución (segundos)')
+    ax.set_title('Comparación de algoritmos de búsqueda')
+
+    ax.legend()
+
+    plt.tight_layout()
+    plt.show()
+
+    plt.tight_layout()
     plt.show()
