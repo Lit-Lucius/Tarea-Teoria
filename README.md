@@ -16,7 +16,3 @@ Implementación parcial: la versión actual no se ejecuta completa.
 ## Tecnologías
 
 Python y NumPy.
-
-## Mi aporte
-
-Participé en sesiones presenciales de trabajo en equipo con un solo computador; por eso ningún commit lleva mi nombre.
